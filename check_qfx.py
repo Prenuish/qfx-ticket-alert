@@ -29,25 +29,37 @@ def check_qfx():
 
         try:
             page.goto(URL, wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_timeout(6000)
+            page.wait_for_timeout(8000)
 
-            if page.locator("text=KATHMANDU").count() > 0:
+            # Click Kathmandu if city selector modal blocks the page
+            kathmandu_btns = page.locator("text=/kathmandu/i")
+            if kathmandu_btns.count() > 0:
                 try:
-                    page.locator("text=KATHMANDU").first.click(timeout=3000)
-                    page.wait_for_timeout(2000)
+                    kathmandu_btns.first.click(timeout=3000)
+                    page.wait_for_timeout(4000)
                 except Exception:
                     pass
+
+            # Wait up to 15s for Now Showing movie text to finish rendering
+            try:
+                page.wait_for_selector("text=/now showing/i", timeout=15000)
+                page.wait_for_timeout(3000)
+            except Exception:
+                pass
 
             visible_text = page.inner_text("body").lower()
 
             quick_buy_text = ""
-            if page.locator("text=QUICK BUY").count() > 0:
+            quick_buy_btn = page.locator("text=/quick buy/i")
+            if quick_buy_btn.count() > 0:
                 try:
-                    page.locator("text=QUICK BUY").first.click(timeout=3000)
-                    page.wait_for_timeout(2000)
+                    quick_buy_btn.first.click(timeout=3000)
+                    page.wait_for_timeout(3000)
                     quick_buy_text = page.inner_text("body").lower()
                 except Exception:
                     pass
+
+            print("Page sample:", visible_text[:300].replace("\n", " "))
 
             if TARGET_MOVIE in visible_text or TARGET_MOVIE in quick_buy_text:
                 send_telegram(
