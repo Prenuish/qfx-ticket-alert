@@ -11,11 +11,12 @@ TARGET_MOVIE = "eetha"
 
 def send_telegram(message: str):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    requests.post(
+    r = requests.post(
         url,
         json={"chat_id": CHAT_ID, "text": message, "disable_web_page_preview": False},
         timeout=15,
     )
+    print(f"Telegram API status: {r.status_code}")
 
 
 def check_qfx():
@@ -27,13 +28,13 @@ def check_qfx():
         page = context.new_page()
 
         try:
-            page.goto(URL, wait_until="networkidle", timeout=45000)
-            page.wait_for_timeout(4000)
+            page.goto(URL, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(6000)
 
             if page.locator("text=KATHMANDU").count() > 0:
                 try:
-                    page.locator("text=KATHMANDU").first.click(timeout=2000)
-                    page.wait_for_timeout(1500)
+                    page.locator("text=KATHMANDU").first.click(timeout=3000)
+                    page.wait_for_timeout(2000)
                 except Exception:
                     pass
 
@@ -43,7 +44,7 @@ def check_qfx():
             if page.locator("text=QUICK BUY").count() > 0:
                 try:
                     page.locator("text=QUICK BUY").first.click(timeout=3000)
-                    page.wait_for_timeout(1500)
+                    page.wait_for_timeout(2000)
                     quick_buy_text = page.inner_text("body").lower()
                 except Exception:
                     pass
